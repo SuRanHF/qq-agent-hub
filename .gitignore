@@ -18,11 +18,11 @@ config/family.json
 *.bak
 
 # Runtime data & logs
-data/
-logs/
+/data/
+/logs/
 bots/*/data/
 bots/*/logs/
-stickers/
+/stickers/
 sing/work/
 sing/panel/preview/
 sing/panel/samples/
@@ -40,7 +40,7 @@ sing/voice-config.json
 *.sqlite3
 
 # Models, weights & external binaries
-engines/
+/engines/
 **/models/
 **/model/
 *.pth
