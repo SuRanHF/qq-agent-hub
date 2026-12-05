@@ -1,0 +1,46 @@
+{
+  "name": "qq-agent-hub",
+  "version": "0.1.0",
+  "description": "Plugin-first multi-bot OneBot v11 QQ Agent Hub supporting OpenAI-compatible APIs and local coding agent CLIs",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SuRanHF/qq-agent-hub.git"
+  },
+  "homepage": "https://github.com/SuRanHF/qq-agent-hub#readme",
+  "bugs": {
+    "url": "https://github.com/SuRanHF/qq-agent-hub/issues"
+  },
+  "keywords": [
+    "qq-bot",
+    "onebot-v11",
+    "ai-agent",
+    "multi-agent",
+    "plugin-architecture",
+    "mcp",
+    "openai",
+    "claude",
+    "codex",
+    "gemini",
+    "gomoku"
+  ],
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "bin": {
+    "qq-agent-hub": "./bin/qq-hub.mjs"
+  },
+  "scripts": {
+    "start": "node --use-env-proxy bin/qq-hub.mjs start",
+    "check": "node --use-env-proxy bin/qq-hub.mjs check",
+    "init": "node bin/qq-hub.mjs init",
+    "plugin": "node bin/qq-hub.mjs plugin",
+    "audit": "node bin/qq-hub.mjs audit",
+    "test": "node --test test/*.test.mjs"
+  }
+}

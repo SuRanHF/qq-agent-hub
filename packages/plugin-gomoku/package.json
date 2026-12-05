@@ -1,0 +1,19 @@
+{
+  "name": "@qq-agent-hub/plugin-gomoku",
+  "version": "0.1.0",
+  "description": "15x15 Gomoku AI battle plugin with local search, PNG board rendering, and optional Rapfi UCI-like engine support",
+  "license": "MIT",
+  "type": "module",
+  "main": "./index.mjs",
+  "exports": {
+    ".": "./index.mjs",
+    "./engine": "./src/gomoku-engine.mjs",
+    "./controller": "./src/gomoku.mjs"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "peerDependencies": {
+    "@qq-agent-hub/core": "^0.1.0"
+  }
+}

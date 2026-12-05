@@ -1,0 +1,21 @@
+{
+  "name": "@qq-agent-hub/plugin-social",
+  "version": "0.1.0",
+  "description": "Multi-bot QQ social salon, OneBot friend/group approvals, owner presence, and external AI radar plugin",
+  "license": "MIT",
+  "type": "module",
+  "main": "./index.mjs",
+  "exports": {
+    ".": "./index.mjs",
+    "./salon": "./src/bot-salon.mjs",
+    "./ai-radar": "./src/ai-radar.mjs",
+    "./owner-presence": "./src/owner-presence.mjs",
+    "./social": "./src/qq-social.mjs"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "peerDependencies": {
+    "@qq-agent-hub/core": "^0.1.0"
+  }
+}

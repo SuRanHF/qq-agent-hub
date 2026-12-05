@@ -1,0 +1,19 @@
+{
+  "name": "@qq-agent-hub/plugin-stickers",
+  "version": "0.1.0",
+  "description": "Emotion-tagged sticker library and vision-filtered sticker stealer plugin for QQ Agent Hub",
+  "license": "MIT",
+  "type": "module",
+  "main": "./index.mjs",
+  "exports": {
+    ".": "./index.mjs",
+    "./library": "./src/sticker-library.mjs",
+    "./stealer": "./src/sticker-stealer.mjs"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "peerDependencies": {
+    "@qq-agent-hub/core": "^0.1.0"
+  }
+}

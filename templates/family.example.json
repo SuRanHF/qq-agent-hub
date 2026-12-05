@@ -1,0 +1,25 @@
+{
+  "_comment": "Optional roster of known members and bots. Never commit real QQ numbers.",
+  "_style_comment": "style controls group expression frequency: stickerEvery, faceEvery, atEvery, quote (normal|rare), taste",
+  "members": [
+    {
+      "uin": "100000001",
+      "name": "Owner",
+      "aliases": ["主人"],
+      "bot": false
+    },
+    {
+      "uin": "200000001",
+      "name": "Assistant",
+      "aliases": ["助手", "bot1"],
+      "bot": true,
+      "style": {
+        "stickerEvery": 6,
+        "faceEvery": 5,
+        "atEvery": 6,
+        "quote": "normal",
+        "taste": "clean, warm, concise"
+      }
+    }
+  ]
+}

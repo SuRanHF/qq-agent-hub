@@ -1,0 +1,87 @@
+{
+  "onebot": {
+    "mode": "ws",
+    "wsUrl": "ws://127.0.0.1:3001",
+    "httpUrl": "http://127.0.0.1:5700",
+    "apiBase": "http://127.0.0.1:3000",
+    "accessToken": "",
+    "tokenFrom": "config",
+    "reconnectMs": 3000
+  },
+  "engine": {
+    "kind": "openai-api",
+    "baseUrl": "https://api.openai.com/v1",
+    "apiKey": "",
+    "apiKeyEnv": "OPENAI_API_KEY",
+    "model": "gpt-4o-mini",
+    "temperature": 0.7,
+    "maxTokens": 1024,
+    "maxHistoryTurns": 20,
+    "cwd": ".",
+    "profile": "chat",
+    "chatProfile": "chat",
+    "groupProfile": "chat-media",
+    "guestProfile": "chat-media",
+    "timeoutMs": 120000,
+    "idleTimeoutMs": 120000,
+    "extraArgs": []
+  },
+  "persona": {
+    "file": "./persona.md",
+    "tailAnchor": "保持真人熟人口吻，短句换行分条发送，日常尽量少用句号和机械套话。",
+    "quietMode": false,
+    "ownerTitle": "主人",
+    "botRoleLabel": "伙伴"
+  },
+  "policy": {
+    "owner": "",
+    "allowUsers": [],
+    "allowGroups": [],
+    "groups": {},
+    "requireAtInGroup": true,
+    "defaultGroupMode": "at",
+    "commandPrefix": "/",
+    "restrictedUsers": [],
+    "siblingBots": [],
+    "ignoreTriggers": ["#sl"],
+    "muteDefaultMinutes": 30,
+    "openGroups": true,
+    "blockGroups": []
+  },
+  "behavior": {
+    "maxReplyChars": 1500,
+    "chunkSize": 400,
+    "lifecycleNotice": false,
+    "replyJitter": true,
+    "burst": {
+      "enabled": true
+    },
+    "mood": {
+      "enabled": true,
+      "decayHours": 4
+    },
+    "stickers": {
+      "autoFill": false,
+      "steal": true,
+      "stealProb": 0.6,
+      "stealMax": 200,
+      "useStolenProb": 0.4
+    }
+  },
+  "voice": {
+    "mode": "off",
+    "provider": "qwen",
+    "autoRatio": 0.35,
+    "autoMaxChars": 120
+  },
+  "asr": {
+    "enabled": false,
+    "modelDir": "",
+    "threads": 2,
+    "language": "auto"
+  },
+  "paths": {
+    "dataDir": "./data",
+    "logDir": "./logs"
+  }
+}

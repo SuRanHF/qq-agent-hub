@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>唱歌音色面板</title>
+<style>
+  :root{
+    --bg:#0b0e14; --panel:#141a24; --panel2:#1b2331; --line:#26303f;
+    --txt:#e6edf6; --dim:#8b9bb0; --accent:#7dd3fc; --accent2:#a78bfa;
+    --ok:#34d399; --warn:#fbbf24; --bad:#f87171;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; min-height:100vh; color:var(--txt);
+    font:14px/1.6 "Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;
+    background:
+      radial-gradient(1200px 600px at 12% -10%, #1b2a44 0%, transparent 60%),
+      radial-gradient(900px 500px at 95% 0%, #2a1f3d 0%, transparent 55%),
+      var(--bg);
+  }
+  .wrap{max-width:1180px; margin:0 auto; padding:28px 22px 150px}
+  header{display:flex; align-items:center; gap:16px; flex-wrap:wrap; margin-bottom:18px}
+  h1{margin:0; font-size:21px; letter-spacing:.5px; font-weight:600}
+  h1 small{color:var(--dim); font-weight:400; font-size:13px; margin-left:8px}
+  .cur{display:flex; align-items:center; gap:8px; padding:7px 14px; border-radius:99px;
+       background:linear-gradient(135deg,#12324a,#1d2440); border:1px solid #2c4b66;
+       font-size:13px; color:#cfe8ff}
+  .cur b{color:#fff; font-weight:600}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+  .spacer{flex:1}
+  button{
+    font:inherit; color:var(--txt); background:var(--panel2); border:1px solid var(--line);
+    padding:8px 14px; border-radius:10px; cursor:pointer; transition:.15s; white-space:nowrap;
+  }
+  button:hover{border-color:#3a4a61; background:#222c3c; transform:translateY(-1px)}
+  button:active{transform:translateY(0)}
+  button.primary{background:linear-gradient(135deg,#1f6f8b,#2b3f6b); border-color:#2f6d86; color:#eaf7ff}
+  button.primary:hover{background:linear-gradient(135deg,#24819f,#334a7d)}
+  button.ghost{background:transparent}
+  button.danger:hover{border-color:#7f3b3b; background:#3a2020; color:#ffd7d7}
+  button:disabled{opacity:.45; cursor:not-allowed; transform:none}
+  .toolbar{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px; align-items:center}
+  .chip{font-size:11px; color:var(--dim); background:#111722; border:1px solid #1f2937;
+        padding:3px 9px; border-radius:6px}
+  .chip.ok{color:#9fe6c6; border-color:#1f4437; background:#0f231c}
+  .chip.no{color:#c7a097; border-color:#3d2b28; background:#201513}
+
+  /* 试听设置面板 */
+  .setup{display:grid; grid-template-columns:1.15fr 1fr; gap:14px; margin-bottom:20px}
+  @media(max-width:880px){ .setup{grid-template-columns:1fr} }
+  .box{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:16px}
+  .box h2{margin:0 0 12px; font-size:14px; font-weight:600; color:#cfe0f2; display:flex; align-items:center; gap:8px}
+  .box h2 em{font-style:normal; font-size:11px; color:var(--dim); font-weight:400}
+
+  .drop{
+    border:1.5px dashed #2d3d52; border-radius:14px; padding:18px; text-align:center;
+    color:var(--dim); font-size:13px; transition:.18s; cursor:pointer; background:#0f141d;
+  }
+  .drop:hover, .drop.over{border-color:#3d7f9a; background:#101c25; color:#cfe8ff}
+  .drop b{color:#a9d9ee; font-weight:600}
+  .drop .hint{font-size:11px; margin-top:4px; color:#5f7085}
+  .samples{display:flex; flex-direction:column; gap:8px; margin-top:12px; max-height:190px; overflow:auto}
+  .smp{display:flex; align-items:center; gap:10px; padding:9px 11px; border-radius:11px;
+       background:#101722; border:1px solid #1e2836; transition:.15s}
+  .smp:hover{border-color:#2c3d52}
+  .smp.on{border-color:#2f7d8a; background:#0f1d24}
+  .smp .lbl{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px}
+  .smp .lbl small{color:var(--dim); font-size:11px; margin-left:6px}
+  .smp button{padding:4px 9px; font-size:12px; border-radius:8px}
+
+  /* 变调 */
+  .pitch-row{display:flex; align-items:center; gap:14px; margin:6px 0 4px}
+  .pitch-val{font-size:30px; font-weight:700; letter-spacing:-1px; min-width:104px;
+             background:linear-gradient(135deg,#7dd3fc,#a78bfa); -webkit-background-clip:text;
+             background-clip:text; color:transparent}
+  .pitch-val small{font-size:13px; font-weight:500; color:var(--dim); -webkit-text-fill-color:var(--dim); margin-left:2px}
+  input[type=range]{flex:1; -webkit-appearance:none; height:6px; border-radius:99px;
+    background:linear-gradient(90deg,#20415a,#1b2331); outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:18px; height:18px; border-radius:50%;
+    background:linear-gradient(135deg,#7dd3fc,#a78bfa); border:2px solid #0b0e14; cursor:pointer;
+    box-shadow:0 0 12px -2px #7dd3fc}
+  .pitch-quick{display:flex; gap:6px; flex-wrap:wrap; margin-top:10px}
+  .pitch-quick button{padding:5px 11px; font-size:12px; border-radius:8px}
+  .pitch-quick button.sel{border-color:#2f7d8a; background:#123039; color:#d7f2fb}
+  .pitch-note{font-size:11.5px; color:#5f7085; margin-top:10px; line-height:1.5}
+
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(310px,1fr)); gap:14px}
+  .card{
+    position:relative; background:var(--panel); border:1px solid var(--line); border-radius:16px;
+    padding:16px 16px 14px; transition:.18s; overflow:hidden;
+  }
+  .card:hover{border-color:#38475e; transform:translateY(-2px); box-shadow:0 12px 30px -18px #000}
+  .card.on{border-color:#2f7d8a; box-shadow:0 0 0 1px #2f7d8a inset, 0 0 26px -14px #7dd3fc}
+  .card.on::before{content:""; position:absolute; inset:0 0 auto 0; height:2px;
+    background:linear-gradient(90deg,var(--accent),var(--accent2))}
+  .name{font-size:15px; font-weight:600; margin-bottom:2px; word-break:break-all}
+  .tag{font-size:11px; padding:2px 8px; border-radius:99px; border:1px solid #2f4a5e;
+       color:#9fd8ef; background:#12242e; margin-left:6px; vertical-align:2px}
+  .tag.base{border-color:#5a4a2a; color:#e9c98a; background:#241d10}
+  .note{color:#b9c6d6; font-size:13px; min-height:22px; margin:6px 0 10px; word-break:break-word}
+  .note.empty{color:#5c6b7e; font-style:italic}
+  .meta{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px}
+  .row{display:flex; gap:8px; flex-wrap:wrap}
+  .row button{flex:1; min-width:0; padding:7px 8px; font-size:13px}
+  .foot{margin-top:26px; color:#5c6b7e; font-size:12px; display:flex; gap:16px; flex-wrap:wrap; line-height:1.7}
+
+  #dock{
+    position:fixed; left:0; right:0; bottom:0; padding:12px 22px;
+    background:rgba(11,14,20,.94); backdrop-filter:blur(12px);
+    border-top:1px solid var(--line); display:none; z-index:20;
+  }
+  #dock.show{display:block}
+  #dock .inner{max-width:1180px; margin:0 auto; display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+  #dock .who{font-size:13px; color:#cfe8ff}
+  #dock .who b{color:#fff}
+  #dock .who small{color:var(--dim); margin-left:6px}
+  audio{height:36px; flex:1; min-width:220px; filter:invert(.92) hue-rotate(180deg)}
+  .status{font-size:12px; color:var(--dim); min-width:120px}
+  .status.err{color:var(--bad)}
+  #toast{
+    position:fixed; left:50%; top:24px; transform:translate(-50%,-20px); opacity:0;
+    background:#16202e; border:1px solid #2d3f55; color:#e6edf6; padding:10px 18px;
+    border-radius:12px; font-size:13px; transition:.22s; pointer-events:none; z-index:30;
+    box-shadow:0 16px 40px -24px #000; max-width:70vw;
+  }
+  #toast.show{opacity:1; transform:translate(-50%,0)}
+  #toast.bad{border-color:#5b2b2b; background:#2a1414}
+  .modal{position:fixed; inset:0; background:rgba(5,8,12,.72); display:none; z-index:40;
+         align-items:center; justify-content:center; padding:20px}
+  .modal.show{display:flex}
+  .modal .box2{background:var(--panel); border:1px solid var(--line); border-radius:18px;
+              padding:22px; width:min(560px,100%); box-shadow:0 30px 80px -30px #000}
+  .modal h3{margin:0 0 6px; font-size:16px}
+  .modal p{margin:0 0 14px; color:var(--dim); font-size:13px}
+  .modal input[type=text]{
+    width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--line);
+    background:#0e141d; color:var(--txt); font:inherit; margin-bottom:14px;
+  }
+  .modal .paths{font-size:12px; color:#93a4b8; background:#0e141d; border:1px dashed #24303f;
+                border-radius:10px; padding:10px; margin-bottom:14px; max-height:120px; overflow:auto;
+                white-space:pre-wrap; word-break:break-all}
+  .modal .btns{display:flex; gap:10px; justify-content:flex-end}
+  .modal .btns button{min-width:96px}
+  .box.wide{grid-column:1/-1}
+  .prod-row{display:flex; align-items:center; gap:12px; padding:9px 0; border-top:1px solid #1c2534}
+  .prod-row:first-of-type{border-top:0; padding-top:2px}
+  .prod-row .pl{flex:1; min-width:0}
+  .prod-row .pl b{display:block; font-size:13px}
+  .prod-row .pl small{display:block; color:var(--dim); font-size:11.5px; line-height:1.55}
+  .tgl{display:inline-flex; align-items:center; gap:8px; padding:6px 11px; border-radius:999px;
+       border:1px solid #2b3648; background:#111722; color:var(--dim); cursor:pointer; font-size:12px}
+  .tgl i{width:34px; height:18px; border-radius:999px; background:#243044; position:relative; transition:.15s}
+  .tgl i::after{content:''; position:absolute; top:2px; left:2px; width:14px; height:14px; border-radius:50%;
+       background:#7a8798; transition:.15s}
+  .tgl.on{color:#9fe6c6; border-color:#1f4437; background:#0f231c}
+  .tgl.on i{background:#1f7a5a}
+  .tgl.on i::after{left:18px; background:#d7fff0}
+  .bar{height:4px; border-radius:99px; background:#16202e; overflow:hidden; margin-top:8px}
+  .bar i{display:block; height:100%; width:0; background:linear-gradient(90deg,#7dd3fc,#a78bfa); transition:width .2s}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>唱歌音色面板<small>RVC 音色库</small></h1>
+    <div class="cur"><span class="dot"></span>当前音色 <b id="curName">—</b></div>
+    <div class="spacer"></div>
+    <button class="primary" id="btnImport">导入模型</button>
+    <button id="btnFolder">打开模型目录</button>
+    <button class="ghost" id="btnRefresh">刷新</button>
+    <button class="ghost danger" id="btnQuit">关闭面板</button>
+  </header>
+
+  <div class="toolbar">
+    <span class="chip" id="statCount">—</span>
+          </div>
+
+  <div class="setup">
+    <div class="box">
+      <h2>试听素材 <em>拿谁的歌声来试这个音色</em></h2>
+      <div class="drop" id="drop">
+        <b>把音频拖到这里</b>，或点击选择文件
+        <div class="hint">mp3 / wav / flac / m4a / ogg…，超过 20 秒自动截中间 15 秒</div>
+        <div class="bar" id="upBar"><i></i></div>
+      </div>
+      <div class="samples" id="samples"></div>
+    </div>
+
+    <div class="box">
+      <h2>变调 <em>只影响试听，不会改生产设置</em></h2>
+      <div class="pitch-row">
+        <div class="pitch-val" id="pitchVal">0<small>半音</small></div>
+        <input type="range" id="pitchRange" min="-24" max="24" step="1" value="0">
+      </div>
+      <div class="pitch-quick" id="pitchQuick"></div>
+      <div class="pitch-note">男声升成女声一般 +5～+12；女声想压低就取负值。改完直接点卡片上的「试听」，会按新变调重跑一份。</div>
+    </div>
+
+    <div class="box wide">
+      <h2>生产设置 <em>影响实际翻唱效果，不仅限试听</em></h2>
+      <div class="prod-row">
+        <div class="pl">
+          <b>自动变调</b>
+          <small>按原曲音高自动定调：锚点 310Hz，最多 ±8 个半音，差距不到 4 个半音就不动</small>
+        </div>
+        <button class="tgl on" id="tglAuto"><i></i><span>自动</span></button>
+      </div>
+      <div class="prod-row" id="manualRow">
+        <div class="pl">
+          <b>手动变调</b>
+          <small>自动关掉后，唱歌就用上面滑块的半音数</small>
+        </div>
+        <span class="chip" id="manualVal">0 半音</span>
+      </div>
+      <div class="prod-row">
+        <div class="pl">
+          <b>母带链</b>
+          <small>人声激励（3k/2.5k）+ 压缩混响 + 混音临场感高架 + 归一化到 -14 LUFS</small>
+        </div>
+        <button class="tgl on" id="tglMaster"><i></i><span>开</span></button>
+      </div>
+      <div class="pitch-note">改完立即生效，不用重启。母带链关掉就走原来的 ffmpeg 混音。</div>
+    </div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="foot">
+    <span>试听走的是和生产一致的转换链路（单段式：源人声直接换成目标音色）。</span>
+    <span>第一次某个组合要现场转换（约 1 分钟），之后同一个「音色 + 素材 + 变调」直接秒开。</span>
+    <span>切换音色、改生产设置都即时生效，不用重启。</span>
+  </div>
+</div>
+
+<div id="dock">
+  <div class="inner">
+    <span class="who">试听 <b id="dockName"></b><small id="dockMeta"></small></span>
+    <audio id="player" controls></audio>
+    <span class="status" id="dockStatus"></span>
+    <button class="ghost" id="btnDockClose">收起</button>
+  </div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="box2">
+    <h3 id="mTitle">导入音色模型</h3>
+    <p id="mDesc"></p>
+    <div class="paths" id="mPaths"></div>
+    <input type="text" id="mNote" maxlength="80" placeholder="备注（可选）：比如「清亮女声 / 适合流行」">
+    <div class="btns">
+      <button class="ghost" id="mCancel">取消</button>
+      <button class="primary" id="mOk">确定导入</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+let VOICES = [];
+let SAMPLES = { list: [], current: 'builtin' };
+let PITCH = 0;
+let pendingImport = null;
+
+function toast(msg, bad) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.className = 'show' + (bad ? ' bad' : '');
+  clearTimeout(t._h);
+  t._h = setTimeout(() => t.className = '', 2800);
+}
+function mb(n) { return (n / 1048576).toFixed(1) + ' MB'; }
+function when(ts) {
+  const d = new Date(ts * 1000), days = (Date.now() / 1000 - ts) / 86400;
+  if (days < 1) return '今天';
+  if (days < 30) return Math.floor(days) + ' 天前';
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+async function api(path, body) {
+  const opt = body === undefined ? {} : {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+  };
+  const r = await fetch(path, opt);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.error) throw new Error(j.error || ('HTTP ' + r.status));
+  return j;
+}
+
+async function load() {
+  try {
+    const [d, s] = await Promise.all([api('/api/voices'), api('/api/samples')]);
+    VOICES = d.voices;
+    PITCH = Number(d.settings?.pitch || 0);
+    SAMPLES = { list: s.samples || [], current: s.current || 'builtin', builtin: s.builtin };
+    $('#curName').textContent = d.current || '未设置';
+    $('#statCount').textContent = `音色 ${d.voices.length} 个`;
+    setPitch(PITCH, false);
+    PROD.autoPitch = d.settings?.autoPitch !== false;
+    PROD.mastering = d.settings?.mastering !== false;
+    renderProd();
+    renderVoices();
+    renderSamples();
+  } catch (e) {
+    toast('读取面板数据失败：' + e.message, true);
+  }
+}
+
+/* ---------- 音色卡片 ---------- */
+
+function renderVoices() {
+  const g = $('#grid');
+  g.innerHTML = '';
+  const list = [...VOICES].sort((a, b) => (b.current - a.current) || a.name.localeCompare(b.name));
+  if (!list.length) {
+    g.innerHTML = '<div class="card"><div class="name">还没有音色</div><div class="note empty">点右上角「导入模型」加一个 .pth（可同时选 .index）</div></div>';
+    return;
+  }
+  for (const v of list) {
+    const card = document.createElement('div');
+    card.className = 'card' + (v.current ? ' on' : '');
+    card.innerHTML = `
+      <div class="name">${esc(v.name)}${v.current ? '<span class="tag">当前</span>' : ''}</div>
+      <div class="note ${v.note ? '' : 'empty'}">${esc(v.note || '还没有备注')}</div>
+      <div class="meta">
+        <span class="chip">${mb(v.size)}</span>
+        <span class="chip ${v.hasIndex ? 'ok' : 'no'}">${v.hasIndex ? '索引 ' + mb(v.indexSize) : '没有索引'}</span>
+        <span class="chip">${when(v.mtime)}</span>
+      </div>
+      <div class="row">
+        <button data-act="preview">试听</button>
+        <button data-act="switch" ${v.current ? 'disabled' : ''}>${v.current ? '正在使用' : '设为当前'}</button>
+        <button data-act="note" class="ghost">备注</button>
+        <button data-act="del" class="ghost danger" ${v.current ? 'disabled' : ''}>删除</button>
+      </div>`;
+    card.querySelector('[data-act=preview]').onclick = e => doPreview(v.name, e.currentTarget);
+    card.querySelector('[data-act=switch]').onclick = () => doSwitch(v.name);
+    card.querySelector('[data-act=note]').onclick = () => doNote(v.name, v.note);
+    card.querySelector('[data-act=del]').onclick = () => doDelete(v.name);
+    g.appendChild(card);
+  }
+}
+
+async function doSwitch(name) {
+  try { await api('/api/switch', { name }); toast('已切换到 ' + name); load(); }
+  catch (e) { toast('切换失败：' + e.message, true); }
+}
+async function doNote(name, old) {
+  const note = prompt(`给「${name}」写个备注`, old || '');
+  if (note === null) return;
+  try { await api('/api/note', { name, note }); toast('备注已保存'); load(); }
+  catch (e) { toast('保存失败：' + e.message, true); }
+}
+async function doDelete(name) {
+  if (!confirm(`把「${name}」移到回收目录？\n（文件不会被真删，在 panel/trash 里能找到）`)) return;
+  try { await api('/api/delete', { name }); toast('已移到 trash'); load(); }
+  catch (e) { toast('删除失败：' + e.message, true); }
+}
+
+/* ---------- 试听素材 ---------- */
+
+function renderSamples() {
+  const box = $('#samples');
+  box.innerHTML = '';
+  const builtin = SAMPLES.builtin || { id: 'builtin', label: '内置参考人声', dur: 0 };
+  const items = [builtin, ...SAMPLES.list];
+  for (const it of items) {
+    const on = (SAMPLES.current || 'builtin') === it.id;
+    const row = document.createElement('div');
+    row.className = 'smp' + (on ? ' on' : '');
+    row.innerHTML = `
+      <div class="lbl">${esc(it.label)}<small>${it.dur ? it.dur.toFixed(1) + 's' : ''}${it.truncated ? ' · 已截段' : ''}</small></div>
+      <button data-act="pick" ${on ? 'disabled' : ''}>${on ? '在用' : '用这个'}</button>
+      <button data-act="play" class="ghost">听原声</button>
+      ${it.id === 'builtin' ? '' : '<button data-act="del" class="ghost danger">删</button>'}`;
+    row.querySelector('[data-act=pick]').onclick = () => selectSample(it.id);
+    row.querySelector('[data-act=play]').onclick = () => {
+      showDock(it.label, '原声');
+      const p = $('#player');
+      p.src = `/sample/${encodeURIComponent(it.id)}.wav?t=${Date.now()}`;
+      p.play().catch(() => {});
+      setStatus('这是原始素材（没换声）');
+    };
+    const del = row.querySelector('[data-act=del]');
+    if (del) del.onclick = async () => {
+      if (!confirm(`删掉素材「${it.label}」？`)) return;
+      try { await api('/api/sample_delete', { id: it.id }); toast('已删除'); load(); }
+      catch (e) { toast('删除失败：' + e.message, true); }
+    };
+    box.appendChild(row);
+  }
+}
+
+async function selectSample(id) {
+  try { await api('/api/sample_select', { id }); toast('试听素材已切换'); load(); }
+  catch (e) { toast('切换失败：' + e.message, true); }
+}
+
+async function uploadFile(file) {
+  if (!file) return;
+  const bar = $('#upBar'), fill = bar.querySelector('i');
+  bar.style.display = 'block';
+  fill.style.width = '4%';
+  try {
+    const j = await new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', '/api/upload?name=' + encodeURIComponent(file.name));
+      xhr.upload.onprogress = e => { if (e.lengthComputable) fill.style.width = (e.loaded / e.total * 92 + 4) + '%'; };
+      xhr.onload = () => {
+        try {
+          const j = JSON.parse(xhr.responseText);
+          xhr.status >= 200 && xhr.status < 300 && !j.error ? resolve(j) : reject(new Error(j.error || ('HTTP ' + xhr.status)));
+        } catch (err) { reject(err); }
+      };
+      xhr.onerror = () => reject(new Error('上传失败'));
+      xhr.send(file);
+    });
+    fill.style.width = '100%';
+    toast('素材已导入：' + j.label);
+    await api('/api/sample_select', { id: j.id });
+    fill.style.width = '0';
+    bar.style.display = 'none';
+    load();
+  } catch (e) {
+    fill.style.width = '0';
+    bar.style.display = 'none';
+    toast('导入素材失败：' + e.message, true);
+  }
+}
+
+const drop = $('#drop');
+drop.onclick = async () => {
+  try {
+    const { paths } = await api('/api/pick', { kind: 'audio' });
+    if (!paths || !paths.length) return;
+    let last = null;
+    for (const p of paths) {
+      last = await api('/api/sample_from_path', { path: p });
+      toast('素材已导入：' + last.label);
+    }
+    if (last) await api('/api/sample_select', { id: last.id });
+    load();
+  } catch (e) { toast('导入素材失败：' + e.message, true); }
+};
+['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => {
+  e.preventDefault(); drop.classList.add('over');
+}));
+['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => {
+  e.preventDefault(); drop.classList.remove('over');
+}));
+drop.addEventListener('drop', e => {
+  const f = e.dataTransfer.files && e.dataTransfer.files[0];
+  if (f) uploadFile(f);
+});
+document.addEventListener('dragover', e => e.preventDefault());
+document.addEventListener('drop', e => e.preventDefault());
+
+/* ---------- 变调 ---------- */
+
+const QUICK = [-12, -5, -2, 0, 2, 5, 12];
+function setPitch(v, save) {
+  PITCH = Math.max(-24, Math.min(24, Math.round(v)));
+  $('#pitchVal').innerHTML = (PITCH > 0 ? '+' : '') + PITCH + '<small>半音</small>';
+  $('#pitchRange').value = PITCH;
+  document.querySelectorAll('#pitchQuick button').forEach(b => {
+    b.classList.toggle('sel', Number(b.dataset.v) === PITCH);
+  });
+  if (save) api('/api/pitch', { pitch: PITCH }).catch(() => {});
+  const mv = document.getElementById('manualVal');
+  if (mv) mv.textContent = (PITCH > 0 ? '+' : '') + PITCH + ' 半音';
+}
+(function buildQuick() {
+  const box = $('#pitchQuick');
+  for (const v of QUICK) {
+    const b = document.createElement('button');
+    b.textContent = v === 0 ? '原调' : (v > 0 ? '+' + v : String(v));
+    b.dataset.v = v;
+    b.onclick = () => setPitch(v, true);
+    box.appendChild(b);
+  }
+})();
+$('#pitchRange').addEventListener('input', e => setPitch(e.target.value, false));
+$('#pitchRange').addEventListener('change', e => setPitch(e.target.value, true));
+
+/* ---------- 生产设置（自动变调 / 母带链） ---------- */
+
+const PROD = { autoPitch: true, mastering: true };
+
+function renderProd() {
+  const a = $('#tglAuto'), m = $('#tglMaster');
+  a.classList.toggle('on', PROD.autoPitch);
+  a.querySelector('span').textContent = PROD.autoPitch ? '自动' : '手动';
+  m.classList.toggle('on', PROD.mastering);
+  m.querySelector('span').textContent = PROD.mastering ? '开' : '关';
+  $('#manualRow').style.opacity = PROD.autoPitch ? '0.55' : '1';
+  $('#manualVal').textContent = (PITCH > 0 ? '+' : '') + PITCH + ' 半音';
+}
+
+async function setProd(patch) {
+  try {
+    const r = await api('/api/production', patch);
+    PROD.autoPitch = r.autoPitch !== false;
+    PROD.mastering = r.mastering !== false;
+    renderProd();
+    toast('已保存，唱歌时立即生效');
+  } catch (e) {
+    toast('保存失败：' + e.message, true);
+    load();
+  }
+}
+
+$('#tglAuto').onclick = () => setProd({ autoPitch: !PROD.autoPitch });
+$('#tglMaster').onclick = () => setProd({ mastering: !PROD.mastering });
+
+/* ---------- 试听 ---------- */
+
+function showDock(name, meta) {
+  $('#dockName').textContent = name;
+  $('#dockMeta').textContent = meta || '';
+  $('#dock').classList.add('show');
+}
+function setStatus(txt, bad) {
+  const s = $('#dockStatus');
+  s.textContent = txt || '';
+  s.className = 'status' + (bad ? ' err' : '');
+}
+
+async function doPreview(name, btn) {
+  const sampleLabel = (() => {
+    if ((SAMPLES.current || 'builtin') === 'builtin') return '内置参考';
+    const it = SAMPLES.list.find(x => x.id === SAMPLES.current);
+    return it ? it.label : '自定义素材';
+  })();
+  showDock(name, `${sampleLabel} · ${PITCH > 0 ? '+' : ''}${PITCH} 半音`);
+  if (btn) { btn.disabled = true; btn.textContent = '转换中…'; }
+  setStatus('…');
+  try {
+    const r = await api('/api/preview', { name, sample: SAMPLES.current, pitch: PITCH });
+    if (r.cached) {
+      setStatus('直接放缓存');
+    } else {
+      let waited = 0;
+      while (true) {
+        const st = await api('/api/job?id=' + r.job);
+        if (st.state === 'done') { setStatus('生成完成'); break; }
+        if (st.state === 'error') { setStatus(st.msg, true); throw new Error(st.msg); }
+        waited += 1.2;
+        setStatus(`转换中 ${Math.round(waited)}s`);
+        await new Promise(res => setTimeout(res, 1200));
+      }
+    }
+    const p = $('#player');
+    p.src = r.url + '?t=' + Date.now();
+    p.play().catch(() => {});
+  } catch (e) {
+    setStatus(e.message, true);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '试听'; }
+  }
+}
+
+/* ---------- 导入音色 ---------- */
+
+$('#btnImport').onclick = async () => {
+  try {
+    $('#btnImport').disabled = true; $('#btnImport').textContent = '选文件中…';
+    const { paths } = await api('/api/pick', { kind: 'model' });
+    if (!paths || !paths.length) { toast('没选文件'); return; }
+    const pth = paths.find(p => /\.(pth|safetensors)$/i.test(p));
+    const idx = paths.find(p => /\.index$/i.test(p));
+    if (!pth) { toast('要选一个 .pth 或 .safetensors', true); return; }
+    pendingImport = { pth, index: idx || '', extras: paths.filter(p => p !== pth && p !== idx) };
+    $('#mTitle').textContent = '导入音色模型';
+    $('#mDesc').textContent = idx ? '会一起导入同名的 .index 索引。' : '没选索引也能用，只是音色相似度会差一点。';
+    $('#mPaths').textContent = [pth, idx].filter(Boolean).join('\n') +
+      (pendingImport.extras.length ? '\n（忽略：' + pendingImport.extras.join('、') + '）' : '');
+    $('#mNote').value = '';
+    $('#modal').classList.add('show');
+    $('#mNote').focus();
+  } catch (e) {
+    toast('选文件失败：' + e.message, true);
+  } finally {
+    $('#btnImport').disabled = false; $('#btnImport').textContent = '导入模型';
+  }
+};
+
+$('#mCancel').onclick = () => { $('#modal').classList.remove('show'); pendingImport = null; };
+$('#mOk').onclick = async () => {
+  if (!pendingImport) return;
+  const note = $('#mNote').value.trim();
+  try {
+    $('#mOk').disabled = true; $('#mOk').textContent = '导入中…';
+    const r = await api('/api/import', { pth: pendingImport.pth, index: pendingImport.index, note });
+    $('#modal').classList.remove('show');
+    toast(`已导入 ${r.name}` + (r.hasIndex ? '（含索引）' : ''));
+    pendingImport = null;
+    load();
+  } catch (e) {
+    toast('导入失败：' + e.message, true);
+  } finally {
+    $('#mOk').disabled = false; $('#mOk').textContent = '确定导入';
+  }
+};
+
+$('#btnRefresh').onclick = load;
+$('#btnFolder').onclick = () => api('/api/open_folder', {}).catch(e => toast(e.message, true));
+$('#btnDockClose').onclick = () => $('#dock').classList.remove('show');
+$('#player').onended = () => setStatus('播完了');
+$('#btnQuit').onclick = async () => {
+  if (!confirm('关掉面板？（只是关这个窗口，唱歌功能不受影响）')) return;
+  await api('/api/quit', {}).catch(() => {});
+  document.body.innerHTML = '<div style="padding:60px;text-align:center;color:#8b9bb0;font-family:system-ui">面板已关闭，可以关掉这个标签页了。</div>';
+};
+
+load();
+</script>
+</body>
+</html>

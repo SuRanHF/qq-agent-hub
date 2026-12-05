@@ -1,0 +1,23 @@
+{
+  "name": "@qq-agent-hub/plugin-sing",
+  "version": "0.1.0",
+  "description": "AI singing cover & queue plugin using yt-dlp, ffmpeg, optional RVC voice conversion, and MCP tools",
+  "license": "MIT",
+  "type": "module",
+  "main": "./index.mjs",
+  "exports": {
+    ".": "./index.mjs",
+    "./queue": "./src/sing-queue.mjs",
+    "./social": "./src/sing-social.mjs"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^3.25.0"
+  },
+  "peerDependencies": {
+    "@qq-agent-hub/core": "^0.1.0"
+  }
+}

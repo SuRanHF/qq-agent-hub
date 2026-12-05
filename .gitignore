@@ -1,0 +1,70 @@
+# Dependencies & environment
+node_modules/
+.env
+.env.*
+!.env.example
+**/venv/
+**/.venv/
+**/__pycache__/
+*.pyc
+*.pyo
+
+# Runtime configs & secrets
+hub.config.json
+bots/*/config.json
+bots/*/persona.md
+config/family.json
+*.bak-*
+*.bak
+
+# Runtime data & logs
+data/
+logs/
+bots/*/data/
+bots/*/logs/
+stickers/
+sing/work/
+sing/panel/preview/
+sing/panel/samples/
+sing/panel/trash/
+sing/panel/voices.json
+sing/panel/settings.json
+sing/panel/panel.log
+sing/voice-config.json
+
+# Databases
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Models, weights & external binaries
+engines/
+**/models/
+**/model/
+*.pth
+*.pt
+*.safetensors
+*.index
+*.onnx
+*.ckpt
+*.lz4
+*.bin
+*.exe
+*.dll
+*.so
+*.dylib
+*.node
+
+# Media caches & test artifacts
+*.wav
+*.mp3
+*.silk
+*.ogg
+*.opus
+*.flac
+*.m4a
+*.pcm
+.DS_Store
+Thumbs.db

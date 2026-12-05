@@ -1,0 +1,57 @@
+{
+  "hub": {
+    "dataDir": "./data/hub",
+    "dashboardPort": 3099,
+    "familyFile": "./config/family.json",
+    "ownerTitle": "主人",
+    "botRoleLabel": "伙伴"
+  },
+  "bots": [
+    {
+      "id": "bot1",
+      "displayName": "Assistant",
+      "enabled": true,
+      "configFile": "./bots/bot1/config.json"
+    },
+    {
+      "id": "bot2",
+      "displayName": "Companion",
+      "enabled": false,
+      "configFile": "./bots/bot2/config.json"
+    }
+  ],
+  "plugins": [
+    {
+      "id": "gomoku",
+      "enabled": false,
+      "options": {
+        "rapfiDir": "./engines/rapfi"
+      }
+    },
+    {
+      "id": "sing",
+      "enabled": false,
+      "options": {}
+    },
+    {
+      "id": "voice",
+      "enabled": false,
+      "options": {}
+    },
+    {
+      "id": "memewiki",
+      "enabled": false,
+      "options": {}
+    },
+    {
+      "id": "stickers",
+      "enabled": false,
+      "options": {}
+    },
+    {
+      "id": "social",
+      "enabled": false,
+      "options": {}
+    }
+  ]
+}

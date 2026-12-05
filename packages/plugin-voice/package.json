@@ -1,0 +1,23 @@
+{
+  "name": "@qq-agent-hub/plugin-voice",
+  "version": "0.1.0",
+  "description": "TTS (Qwen DashScope / Breeze) and offline SenseVoice ASR plugin for QQ Agent Hub",
+  "license": "MIT",
+  "type": "module",
+  "main": "./index.mjs",
+  "exports": {
+    ".": "./index.mjs",
+    "./tts": "./src/tts/index.mjs",
+    "./asr": "./src/asr/index.mjs",
+    "./tags": "./src/tts/tags.mjs"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "optionalDependencies": {
+    "sherpa-onnx-node": "^2.0.3"
+  },
+  "peerDependencies": {
+    "@qq-agent-hub/core": "^0.1.0"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "name": "@qq-agent-hub/core",
+  "version": "0.1.0",
+  "description": "Core runtime, OneBot v11 transport, engines, and Plugin SDK for QQ Agent Hub",
+  "license": "MIT",
+  "type": "module",
+  "main": "./src/index.mjs",
+  "exports": {
+    ".": "./src/index.mjs",
+    "./bot-instance": "./src/bot-instance.mjs",
+    "./config": "./src/core/config.mjs",
+    "./plugin-manager": "./src/core/plugin-manager.mjs",
+    "./pipeline": "./src/core/pipeline.mjs",
+    "./expressive": "./src/shared/expressive.mjs",
+    "./model-switch": "./src/shared/model-switch.mjs",
+    "./image-caption": "./src/shared/image-caption.mjs",
+    "./image-search": "./src/shared/image-search.mjs",
+    "./commands-ext": "./src/shared/commands-ext.mjs",
+    "./mute-control": "./src/shared/mute-control.mjs",
+    "./voice-tags": "./src/shared/voice-tags.mjs",
+    "./runner": "./src/shared/runner.mjs",
+    "./human-chat-format": "./src/shared/human-chat-format.mjs"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2"
+  }
+}
