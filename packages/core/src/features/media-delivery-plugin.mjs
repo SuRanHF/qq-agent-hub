@@ -57,18 +57,18 @@ export async function deliverModelReply({
   }
 
   // Extract inline directives
-  const { cleaned: afterDefer, deferSec } = takeDeferMark(text);
+  const { text: afterDefer, deferSec } = takeDeferMark(text);
   void deferSec;
   const moodOut = takeMoodMark(afterDefer);
-  text = moodOut.cleaned;
+  text = moodOut.text;
   if (moodOut.delta && bot.mood) {
     bot.mood.bump(key, moodOut.delta, "对话变化");
   }
 
   const stickerOut = takeStickers(text);
-  text = stickerOut.cleaned;
+  text = stickerOut.text;
   const bigFaceOut = takeBigFaces(text);
-  text = bigFaceOut.cleaned;
+  text = bigFaceOut.text;
 
   // Send big faces (super QQ emojis)
   for (const name of bigFaceOut.bigFaces.slice(0, 2)) {
@@ -80,10 +80,12 @@ export async function deliverModelReply({
 
   // Send plugin-resolved stickers
   const picker = bot.pluginManager?.getServiceProvider?.(bot.id, "stickerPicker") ?? null;
-  if (picker && stickerOut.stickers.length) {
-    for (const tag of stickerOut.stickers.slice(0, 2)) {
+  if (picker && stickerOut.tags.length) {
+    const moodRec = bot.mood?.read?.(key);
+    const moodInfo = moodRec ? { ...moodRec, label: bot.mood?.label?.(moodRec.value) } : null;
+    for (const tag of stickerOut.tags.slice(0, 2)) {
       try {
-        const picked = await picker.pick({ tag, botId: bot.id, mood: bot.mood?.read?.(key) });
+        const picked = await picker.pick({ tag, botId: bot.id, mood: moodInfo });
         if (picked?.file) await bot.sender.sendImage(target, kind, picked.file, {});
       } catch {}
     }
@@ -128,10 +130,13 @@ export async function deliverModelReply({
       botId: bot.id,
       inGomoku: inActivity,
     });
+    const bubbleDelayMs = Math.max(0, Number(bot.config?.behavior?.bubbleDelayMs) || 0);
     for (let i = 0; i < bubbles.length; i++) {
+      if (i > 0 && bubbleDelayMs > 0) await new Promise((r) => setTimeout(r, bubbleDelayMs));
       await bot.sender.sendExpressive(target, kind, bubbles[i], {
         quoteOk: i === 0 && quoteOk,
         replyToId: i === 0 ? replyToId : undefined,
+        __chatReply: true,
         resolveAt: (name) => bot.sender.resolveAtName(evt?.group_id, name),
       });
     }
