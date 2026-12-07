@@ -1,5 +1,7 @@
 # QQ Agent Hub
 
+简体中文 | [English](./README.en.md) | [llms.txt](./llms.txt)
+
 一个基于 **Node.js 22+（ESM Monorepo）** 的开源多机器人 **QQ Agent 中枢**，采用 **微内核 + 可选插件化架构**：只装核心即可稳定接入多台大模型引擎与多账号 QQ；五子棋、AI 翻唱、TTS/ASR 语音、离线梗百科、表情包偷图、多机器人社交互动均可按需独立开关，不绑定任何闭源客户端或重量级原生依赖。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
@@ -54,7 +56,7 @@
 | `claude` | 调用本地 Claude Code CLI | 需本机已安装并登录 `claude` CLI |
 | `codex` | 调用本地 Codex CLI | 需本机已安装并登录 `codex` CLI |
 | `gemini` / `agy` | 调用 Gemini / Antigravity CLI | 需本机已安装对应 CLI |
-| `dsh` | 通过本地 HTTP 路由对接外部桌面 Agent 面板 | 需本机运行兼容接口（如端口路由） |
+| `dsh` | 通过本地 HTTP 路由对接 DeepSeek Harness 桌面端 | 需本机运行兼容接口（原生支持 [SuRanHF/dsh-gui-turn](https://github.com/SuRanHF/dsh-gui-turn) v1.1.0 Bearer 鉴权） |
 
 ---
 
@@ -192,6 +194,7 @@ npm run audit       # 开源安全与隐私合规审计
 npm run check       # 离线检查配置与插件状态
 ```
 
+- [配套插件：dsh-gui-turn（DeepSeek Harness 桌面端回环桥接插件）](https://github.com/SuRanHF/dsh-gui-turn)
 - [架构设计](./docs/architecture.md)
 - [插件开发指南（Plugin SDK）](./docs/plugin-development.md)
 - [OneBot v11 协议端对接指南](./docs/onebot-adapters.md)

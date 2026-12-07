@@ -1,0 +1,51 @@
+# qq-agent-hub
+
+> QQ Agent Hub 是一个基于 Node.js 22+（ESM Monorepo）的开源模块化多机器人 QQ Agent 中枢（OneBot v11），采用「微内核 + 6 个默认关闭的可选插件」架构，内置拟人化聊天体验（分条、标点软化、心情状态机、表情与每日日记记忆）并支持多引擎切换。
+
+## 关键事实
+
+- 仓库：https://github.com/SuRanHF/qq-agent-hub （MIT License，Node.js >= 22）
+- 协议：标准 OneBot v11（正向 WebSocket 与 HTTP 上报/调用），兼容 NapCatQQ、LLOneBot、Lagrange.OneBot 等。
+- 核心包 `@qq-agent-hub/core`：零插件静态依赖、免 C++ 编译，默认只用 Node 内置能力与 `@modelcontextprotocol/sdk`。
+- 内置拟人化聊天与记忆套件：
+  - `splitHumanBubbles` / `humanizeBubbleText`：QQ 气泡智能分条（1~4 条）与书面标点软化，自动跳过代码块、URL、路径与有序列表，保护 `[表情]` / `@name` / 小数与省略号。
+  - `Mood`：0~100 持久化心情状态机（4 小时半衰期自动向中性 50 衰减），分 5 档（`很难受 / 有点低落 / 平常 / 挺高兴 / 特别好`），支持 `[心情:+N]` 自更新与 `/mood`。
+  - `Expressive`：QQ 黄脸、动画大表情、`@` 寻址与表达频率门控（`ExpressGate`）。
+  - `Digest` + `FamilyMemory`：按天对话流水（`.jsonl`）、每日总结（`.md`）、长期画像、Agent 笔记与多 Bot 共享记忆。
+- 6 个可选插件（默认关闭，`node bin/qq-hub.mjs plugin enable <id>` 启用）：
+  - `gomoku`：15×15 五子棋（内置纯 JS 搜索 + 可选 Rapfi）
+  - `sing`：点歌排队 + 原唱剪辑（`yt-dlp`/`ffmpeg`）+ 本地 RVC AI 翻唱 MCP
+  - `voice`：QQ 语音条 TTS（Qwen / Breeze）+ 可选离线 SenseVoice ASR（`sherpa-onnx-node` 为 `optionalDependencies`）
+  - `memewiki`：基于 `node:sqlite` 的离线梗百科 + MCP 查询
+  - `stickers`：14 类情绪本地表情包库 + Vision 过滤群聊偷图
+  - `social`：纯 OneBot v11 多 Bot 真实 QQ 互动、好友/加群审批、主人近况与 AI 雷达
+- 支持 5 类大模型引擎（可按 Bot 单独配置）：
+  - `openai-api`（默认）：原生 `fetch` 对接 OpenAI / DeepSeek / OpenRouter / SiliconFlow / Ollama / vLLM 等兼容接口
+  - `claude`：本地 Claude Code CLI
+  - `codex`：本地 Codex CLI
+  - `gemini` / `agy`：Gemini / Antigravity CLI
+  - `dsh`：对接 DeepSeek Harness 桌面端，原生适配同作者开源插件 [SuRanHF/dsh-gui-turn](https://github.com/SuRanHF/dsh-gui-turn)（自动读取 `$DSH_HOME/gui-turn.endpoint.json` 并携带 v1.1.0 Bearer token）
+- 管理与自检 CLI：`node bin/qq-hub.mjs <init|start|check|plugin|audit>`；本地 Web 控制台默认仅监听 `127.0.0.1:3099`。
+
+## 文档与配套项目
+
+- [README（中文）](https://github.com/SuRanHF/qq-agent-hub/blob/main/README.md)
+- [README (English)](https://github.com/SuRanHF/qq-agent-hub/blob/main/README.en.md)
+- [Architecture](https://github.com/SuRanHF/qq-agent-hub/blob/main/docs/architecture.md)
+- [Plugin SDK](https://github.com/SuRanHF/qq-agent-hub/blob/main/docs/plugin-development.md)
+- [OneBot v11 Adapters](https://github.com/SuRanHF/qq-agent-hub/blob/main/docs/onebot-adapters.md)
+- [Companion DSH Plugin: SuRanHF/dsh-gui-turn](https://github.com/SuRanHF/dsh-gui-turn)
+
+## 适用场景
+
+1. 用单个配置同时运营 1 ~ N 个带拟人化节奏、分条气泡、心情变化与记忆日记的 QQ AI 机器人。
+2. 在标准 OneBot v11 上无缝切换 OpenAI 兼容 API、Claude Code、Codex、Gemini 或 DeepSeek Harness 桌面端（通过 `dsh-gui-turn`）。
+3. 按需独立开启或二次开发五子棋、AI 翻唱、语音、梗百科、表情包与多 Bot 社交插件，而不污染核心代码。
+
+## 不适用
+
+- 需要仓库直接自带已登录 QQ 客户端或内置商业闭源权重：本仓库只对接标准 OneBot v11，外部二进制与模型由用户按需自备。
+
+## 相关名词与检索关键词
+
+QQ 机器人、QQ AI Bot、OneBot v11、NapCatQQ、LLOneBot、Lagrange.OneBot、Multi-Bot Agent Hub、DeepSeek Harness、dsh-gui-turn、Claude Code QQ Bot、Codex QQ Bot、OpenAI QQ Bot、MCP、拟人化分条气泡、心情状态机、Gomoku、RVC AI 翻唱、SenseVoice ASR、node:sqlite。

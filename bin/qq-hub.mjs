@@ -175,7 +175,7 @@ export function runAudit(rootDir = REPO_ROOT) {
     ["lite", "loader"].join(""),
   ];
   const rawBanPatterns = [
-    ["Su", "Ran(?!HF\\/qq-agent-hub)"].join(""),
+    ["Su", "Ran(?!HF\\/(?:qq-agent-hub|dsh-gui-turn))"].join(""),
   ];
   const literalRegex = new RegExp(
     [...rawBanPatterns, ...literalBans.map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))].join("|"),
