@@ -37,8 +37,11 @@ export class DshGuiEngine {
     while (this.inflight > 0 && Date.now() - start < timeoutMs) await new Promise((r) => setTimeout(r, 150));
   }
 
-  resolveOrigin() {
-    if (this.cfg.guiUrl) return String(this.cfg.guiUrl).replace(/\/+$/, "");
+  resolveEndpoint() {
+    const fallbackToken = String(this.cfg.guiToken ?? process.env.DSH_GUI_TURN_TOKEN ?? "").trim();
+    if (this.cfg.guiUrl) {
+      return { origin: String(this.cfg.guiUrl).replace(/\/+$/, ""), token: fallbackToken };
+    }
     const list = [
       process.env.DSH_GUI_TURN_ENDPOINT,
       process.env.DSH_HOME && join(process.env.DSH_HOME, "gui-turn.endpoint.json"),
@@ -50,10 +53,17 @@ export class DshGuiEngine {
       if (!existsSync(f)) continue;
       try {
         const j = JSON.parse(readFileSync(f, "utf8"));
-        if (typeof j?.origin === "string" && j.origin.trim()) return j.origin.replace(/\/+$/, "");
+        if (typeof j?.origin === "string" && j.origin.trim()) {
+          const token = typeof j?.token === "string" && j.token.trim() ? j.token.trim() : fallbackToken;
+          return { origin: j.origin.replace(/\/+$/, ""), token };
+        }
       } catch {}
     }
     throw new Error("DSH desktop endpoint unavailable (not running or gui-turn disabled)");
+  }
+
+  resolveOrigin() {
+    return this.resolveEndpoint().origin;
   }
 
   #buildMcpBundle({ tier, profile, scope, grant }) {
@@ -88,8 +98,10 @@ export class DshGuiEngine {
     } finally { this.inflight = Math.max(0, this.inflight - 1); }
   }
 
-  async #postTurn(origin, body, signal) {
-    const res = await fetch(`${origin}${GUI_ROUTE}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal });
+  async #postTurn(origin, body, signal, token = "") {
+    const headers = { "content-type": "application/json" };
+    if (token) headers.authorization = `Bearer ${token}`;
+    const res = await fetch(`${origin}${GUI_ROUTE}`, { method: "POST", headers, body: JSON.stringify(body), signal });
     const payload = await res.json().catch(() => null);
     if (!res.ok || !payload?.ok) return { ok: false, error: payload?.error?.message || `HTTP ${res.status}` };
     return { ok: true, value: payload.value ?? {} };
@@ -101,8 +113,8 @@ export class DshGuiEngine {
     const useProfile = String(profile || this.cfg.profile || "headless");
     const systemPrompt = readBotPersona(this.full) || readPersona(useProfile) || readPersona(this.cfg.profile);
     const timeoutMs = benchmark ? 120_000 : Math.max(5_000, Number(this.cfg.guiTimeoutMs) || 600_000);
-    let origin;
-    try { origin = this.resolveOrigin(); } catch (err) { return { sessionId: sessionId ?? null, finalText: "", exitCode: 1, timedOut: false, stderr: err.message }; }
+    let origin, token = "";
+    try { ({ origin, token } = this.resolveEndpoint()); } catch (err) { return { sessionId: sessionId ?? null, finalText: "", exitCode: 1, timedOut: false, stderr: err.message }; }
 
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), timeoutMs + 30_000);
@@ -121,7 +133,7 @@ export class DshGuiEngine {
 
     try {
       let sid = benchmark ? undefined : sessionId;
-      let res = await this.#postTurn(origin, makeBody(sid), combinedSignal);
+      let res = await this.#postTurn(origin, makeBody(sid), combinedSignal, token);
       if (!res.ok) return { sessionId: sid ?? null, finalText: "", exitCode: 1, timedOut: false, stderr: res.error };
       sid = res.value.sessionId ?? sid ?? null;
       if (String(res.value.finalText ?? "").trim()) return { sessionId: sid, finalText: res.value.finalText, exitCode: 0, timedOut: false, stderr: "" };
@@ -130,7 +142,7 @@ export class DshGuiEngine {
       let lastReason = res.value.reason ?? "unknown";
       for (const ms of waits) {
         await sleepAbortable(ms, combinedSignal);
-        const again = await this.#postTurn(origin, makeBody(sid ?? undefined), combinedSignal).catch(() => null);
+        const again = await this.#postTurn(origin, makeBody(sid ?? undefined), combinedSignal, token).catch(() => null);
         if (!again) continue;
         if (!again.ok) return { sessionId: sid, finalText: "", exitCode: 1, timedOut: false, stderr: again.error };
         sid = again.value.sessionId ?? sid;
