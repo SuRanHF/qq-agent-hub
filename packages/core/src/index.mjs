@@ -14,6 +14,7 @@ import { GroupDirector } from "./hub/group-director.mjs";
 import { WebDashboard } from "./hub/web-dashboard.mjs";
 import { GroupHistory } from "./shared/group-history.mjs";
 import { HubGroupControl } from "./shared/hub-group-control.mjs";
+import { HubPrivateControl } from "./shared/hub-private-control.mjs";
 import { Shield } from "./shared/shield.mjs";
 import { VisionInbox } from "./transport/vision-inbox.mjs";
 
@@ -29,6 +30,8 @@ export {
   FamilyMemory,
   GroupDirector,
   GroupHistory,
+  HubGroupControl,
+  HubPrivateControl,
   Shield,
   EventBus,
 };
@@ -146,6 +149,12 @@ export async function startHub({
     persistPolicyGroupsFn: (cfg) => persistPolicyGroups(cfg, log),
     log,
   });
+  const privateControl = new HubPrivateControl({
+    filePath: join(hubDataDir, "hub-private.json"),
+    bots,
+    familyFile: botEntries[0]?.config?.paths?.familyFile || "",
+    log,
+  });
   const groupDirector = new GroupDirector({
     bots,
     ownerUin: botEntries.map((b) => b.config.policy?.owner).find(Boolean) || "",
@@ -161,6 +170,7 @@ export async function startHub({
     familyMemory,
     groupHistory,
     groupControl,
+    privateControl,
     groupDirector,
     shield,
     visionInbox,
@@ -210,6 +220,7 @@ export async function startHub({
       bots,
       familyMemory,
       groupControl,
+      privateControl,
       pluginManager,
       hubConfigPath: manifest.hub.configFile,
       hubDataDir,
@@ -249,6 +260,7 @@ export async function startHub({
     groupHistory,
     shield,
     groupControl,
+    privateControl,
   };
 }
 

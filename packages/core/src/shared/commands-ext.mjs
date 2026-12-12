@@ -49,6 +49,7 @@ function updateFamilyFile(file, fn) {
 }
 
 export function isProactivePaused(router, key) {
+  if (String(key ?? "").startsWith("p:") && router?.hub?.privateControl?.isProactiveAllowed?.(router.id, String(key).slice(2)) === false) return true;
   const now = Date.now();
   const localUntil = Number(router?.store?.get?.(key)?.proactivePauseUntil ?? 0);
   if (localUntil > now) return true;

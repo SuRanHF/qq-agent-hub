@@ -27,6 +27,7 @@ export class WebDashboard {
     bots = [],
     familyMemory = null,
     groupControl = null,
+    privateControl = null,
     pluginManager = null,
     hubConfigPath = "",
     hubDataDir = "",
@@ -37,6 +38,7 @@ export class WebDashboard {
     this.bots = bots;
     this.familyMemory = familyMemory;
     this.groupControl = groupControl;
+    this.privateControl = privateControl;
     this.pluginManager = pluginManager;
     this.hubConfigPath = hubConfigPath;
     this.hubDataDir = hubDataDir;
@@ -110,6 +112,16 @@ export class WebDashboard {
             const resUpdate = this.groupControl ? this.groupControl.updateGroup(body) : { ok: false, error: "groupControl unavailable" };
             const items = this.groupControl ? await this.groupControl.listGroups({ refresh: false }) : [];
             return json(200, { ...resUpdate, items });
+          }
+
+          if (url.pathname === "/api/private") {
+            if (!this.privateControl) return json(200, { strangerDefault: "ignore", bots: [], items: [] });
+            if (req.method === "GET") return json(200, await this.privateControl.listPrivate({ refresh: url.searchParams.get("refresh") === "1" }));
+            if (req.method === "POST") {
+              const body = await readJsonBody(req);
+              const resUpdate = await this.privateControl.handleAction(body);
+              return json(resUpdate.ok ? 200 : 400, { ...resUpdate, ...(await this.privateControl.listPrivate({ refresh: false })) });
+            }
           }
 
           if (req.method === "GET" && url.pathname === "/api/memory") {

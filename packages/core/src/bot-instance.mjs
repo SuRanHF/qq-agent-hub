@@ -64,7 +64,7 @@ export class BotInstance {
 
     this.store = new SessionManager(config.paths.dataDir, this.log);
     this.lanes = new QueueLanes(this.log);
-    this.perm = new PermissionResolver({ config, dataDir: config.paths.dataDir, log: this.log });
+    this.perm = new PermissionResolver({ config, dataDir: config.paths.dataDir, botId: this.id, hub, log: this.log });
     this.grants = new ToolGrants({ cfg: config, dataDir: config.paths.dataDir, log: this.log });
     this.mood = new Mood({ dataDir: config.paths.dataDir, decayHours: config.behavior?.mood?.decayHours }, this.log);
     this.digest = createDigest({ dir: join(config.paths.dataDir, "digest"), log: this.log });
@@ -327,6 +327,8 @@ export class BotInstance {
 
   async runProactive({ key, prompt } = {}) {
     if (!key || !prompt) return false;
+    if (String(key).startsWith("p:") && this.hub?.privateControl?.isProactiveAllowed?.(this.id, String(key).slice(2)) === false) return false;
+    if (this.store?.isMuted?.(key)) return false;
     if (this.pluginManager && !this.pluginManager.canProactiveSpeak(this.id, { key })) return false;
     const isGroup = key.startsWith("g:");
     const target = isGroup ? { group_id: key.slice(2) } : { user_id: key.slice(2) };

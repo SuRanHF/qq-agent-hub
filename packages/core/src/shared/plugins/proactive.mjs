@@ -8,7 +8,7 @@ import { join } from "node:path";
  */
 export default {
   name: "proactive",
-  setup({ config, log, options = {}, run, paceOf, ownerPresenceOf }) {
+  setup({ config, log, options = {}, run, paceOf, ownerPresenceOf, privateControlOf }) {
     const dir = join(config.paths.dataDir, "proactive");
     mkdirSync(dir, { recursive: true });
     const stateFile = join(dir, "state.json");
@@ -120,7 +120,19 @@ export default {
       log?.info?.(`round close ${key} reason=${why}`);
     };
 
-    const isPaused = (key, now = Date.now()) => Number(readFamily().paused?.[key] ?? 0) > now;
+    const activeTargets = () => {
+      const pc = typeof privateControlOf === "function" ? privateControlOf() : null;
+      const extra = pc?.extraProactiveTargets?.(config.botId) ?? [];
+      if (!extra.length) return cfg.targets;
+      return [...new Set([...cfg.targets, ...extra])];
+    };
+    const isPaused = (key, now = Date.now()) => {
+      if (String(key ?? "").startsWith("p:")) {
+        const pc = typeof privateControlOf === "function" ? privateControlOf() : null;
+        if (pc?.isProactiveAllowed?.(config.botId, String(key).slice(2)) === false) return true;
+      }
+      return Number(readFamily().paused?.[key] ?? 0) > now;
+    };
     const siblingJustSent = (key, now, gapMin = cfg.familyGapMin) => {
       const f = readFamily()[key];
       return !!f && f.by !== me && now - Number(f.at ?? 0) < gapMin * 60_000;
@@ -187,7 +199,7 @@ export default {
     const afterglowTry = async (now, elapsedMin) => {
       if (!ag.enabled || inNight(now)) return;
       const selfId = String(config.policy?.selfId ?? config.selfId ?? config.paths?.dataDir ?? "self");
-      for (const key of cfg.targets) {
+      for (const key of activeTargets()) {
         if (isPaused(key, now)) continue;
         const s = (state[key] ??= {});
         const isGroup = key.startsWith("g:");
@@ -283,7 +295,7 @@ export default {
         if (!inWindow) return;
 
         const day = localDate(now);
-        for (const key of cfg.targets) {
+        for (const key of activeTargets()) {
           if (isPaused(key, now)) continue;
           const s = (state[key] ??= {});
           if (s.lastSentAt && now - s.lastSentAt > 6 * 3600_000) {
@@ -373,6 +385,15 @@ export default {
             log?.warn?.("proactive run failed", String(err.message ?? err).slice(0, 200));
           }
         }
+      },
+
+      resetCooldown(key) {
+        const s = (state[key] ??= {});
+        s.lastSentAt = 0;
+        s.passStreak = 0;
+        s.unanswered = 0;
+        s.agFired = 0;
+        save(state);
       },
 
       commands: {
